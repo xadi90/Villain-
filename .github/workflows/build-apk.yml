@@ -7,10 +7,14 @@ on:
     branches: ["main", "master"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-apk:
     name: Build Debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -21,28 +25,52 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK & accept licenses
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "Using Android SDK at: $SDK_ROOT"
 
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          SDKMANAGER=""
+          if [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" >/dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37.0" >/dev/null 2>&1 || \
+              "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37" >/dev/null 2>&1 || true
+          else
+            echo "sdkmanager not found; continuing with preinstalled SDK"
+          fi
+
+          # Ensure standard Android SDK license hashes exist for Gradle auto-install
+          mkdir -p "$SDK_ROOT/licenses"
+          printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n84831b9409646a918e30573bab4c9c91346d8abd\nd56f5187479451eabf01fb78af6dfcb131a6481e\n' \
+            >> "$SDK_ROOT/licenses/android-sdk-license"
 
       - name: Prepare debug keystore
+        shell: bash
         run: |
-          if [ -f "debug.keystore.base64" ]; then
-            tr -d '\n\r' < debug.keystore.base64 | base64 -d > debug.keystore
+          if [ -s "debug.keystore.base64" ] && tr -d '\n\r ' < debug.keystore.base64 | base64 -d > debug.keystore; then
+            echo "Restored debug.keystore from debug.keystore.base64"
           else
+            echo "Generating fresh debug.keystore"
+            rm -f debug.keystore
             keytool -genkey -v -keystore debug.keystore \
               -storepass android -alias androiddebugkey -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Make gradlew executable
+      - name: Ensure gradlew is executable
         run: chmod +x gradlew
 
       - name: Build Debug APK
@@ -54,3 +82,4 @@ jobs:
           name: Bangla-Lyric-Studio-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
