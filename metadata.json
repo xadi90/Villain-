@@ -1,0 +1,6 @@
+{
+  "name": "Bangla Lyric Studio",
+  "description": "Cinematic minimal 9:16 Bengali music lyrics video maker with neon glow typography and 1080x1920 MP4 export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

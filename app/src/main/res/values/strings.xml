@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Bangla Lyric Studio</string>
+    <string name="tab_preview">Preview</string>
+    <string name="tab_lyrics">Lyrics</string>
+    <string name="tab_style">Style</string>
+    <string name="tab_export">Export</string>
+    <string name="action_upload_music">Upload Music</string>
+    <string name="action_change_music">Change</string>
+    <string name="action_remove_music">Remove</string>
+    <string name="action_fullscreen_preview">Fullscreen Preview</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_restart">Restart</string>
+    <string name="action_export_video">Export 1080×1920 MP4</string>
+    <string name="action_cancel_export">Cancel Export</string>
+    <string name="action_stamp_here">Stamp</string>
+    <string name="action_reset_timings">Auto-Distribute</string>
+    <string name="action_share_video">Share Video</string>
+    <string name="highlight_phrase_label">Power Phrase Highlight</string>
+    <string name="highlight_phrase_hint">আমি ভিলেন</string>
+    <string name="no_audio_loaded">No music loaded — tap to sync an MP3/M4A/WAV track</string>
+    <string name="export_complete">Saved to Gallery (Movies/BanglaLyricStudio)</string>
+</resources>
